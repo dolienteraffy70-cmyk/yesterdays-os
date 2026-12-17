@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yesterday's OS</title>
+<style>
+* { box-sizing:border-box; }
+
+:root {
+  --blue:#000080;
+  --teal:#008080;
+  --gray:#c0c0c0;
+  --light:#ffffff;
+  --dark:#404040;
+}
+
+body {
+  margin:0;
+  overflow:hidden;
+  font-family:Tahoma,Arial,sans-serif;
+  font-size:13px;
+  user-select:none;
+  background:var(--teal);
+}
+
+button { font-family:inherit; cursor:pointer; }
+
+.desktop {
+  position:fixed;
+  inset:0 0 36px;
+  background:
+    radial-gradient(ellipse at 50% 100%,#a5e2ee 0%,transparent 45%),
+    linear-gradient(155deg,#007caa,#65c9e3 55%,#b8e9e9);
+  overflow:hidden;
+}
+
+.desktop::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.13;
+  background-image:repeating-linear-gradient(
+    0deg,transparent 0px,transparent 2px,#fff 3px
+  );
+}
+
+.icon-grid {
+  position:absolute;
+  z-index:1;
+  top:12px;
+  left:12px;
+  display:grid;
+  grid-template-columns:76px;
+  gap:16px;
+}
+
+.desktop-icon {
+  width:76px;
+  min-height:70px;
+  color:white;
+  text-align:center;
+  text-shadow:1px 1px #222;
+  cursor:pointer;
+  padding:5px;
+}
+
+.desktop-icon .emoji {
+  display:block;
+  font-size:32px;
+  margin-bottom:5px;
+}
+
+.desktop-icon:hover {
+  background:#ffffff30;
+  outline:1px dotted white;
+}
+
+.taskbar {
+  height:36px;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:1000;
+  display:flex;
+  align-items:center;
+  padding:3px;
+  gap:5px;
+  background:var(--gray);
+  border-top:2px solid white;
+  box-shadow:0 -1px #777;
+}
+
+.start-button {
+  height:28px;
+  min-width:95px;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  justify-content:center;
+  background:var(--gray);
+  border:2px outset white;
+}
+
+.start-button:active,
+.win-button:active {
+  border-style:inset;
+}
+
+.logo {
+  width:19px;
+  height:19px;
+  display:inline-grid;
+  grid-template-columns:1fr 1fr;
+  gap:2px;
+  transform:skewY(-8deg);
+}
+
+.logo span:nth-child(1){background:#f33;}
+.logo span:nth-child(2){background:#3a3;}
+.logo span:nth-child(3){background:#39f;}
+.logo span:nth-child(4){background:#fc3;}
+
+.task-apps {
+  flex:1;
+  display:flex;
+  gap:4px;
+  overflow:hidden;
+}
+
+.win-button {
+  min-width:110px;
+  max-width:180px;
+  height:27px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:left;
+  background:var(--gray);
+  border:2px outset white;
+}
+
+.clock {
+  border:2px inset white;
+  padding:5px 9px;
+  min-width:80px;
+  text-align:center;
+}
+
+.start-menu {
+  display:none;
+  position:fixed;
+  z-index:1100;
+  bottom:36px;
+  left:3px;
+  width:235px;
+  background:var(--gray);
+  border:2px outset white;
+  box-shadow:2px 2px 5px #0007;
+  padding:4px;
+}
+
+.start-menu.show { display:flex; }
+
+.menu-sidebar {
+  width:35px;
+  background:linear-gradient(#000080,#1080a0);
+  color:white;
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding:8px 5px;
+  font-size:17px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.menu-items { flex:1; padding:4px; }
+
+.menu-item {
+  padding:9px 7px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.menu-item:hover {
+  background:var(--blue);
+  color:white;
+}
+
+.menu-separator {
+  border-top:1px solid #888;
+  border-bottom:1px solid white;
+  margin:5px 0;
+}
+
+.window {
+  position:absolute;
+  z-index:10;
+  width:min(440px,calc(100vw - 30px));
+  min-height:190px;
+  background:var(--gray);
+  border:2px outset white;
+  box-shadow:2px 3px 8px #0005;
+}
+
+.titlebar {
+  height:25px;
+  margin:2px;
+  padding:3px 4px;
+  color:white;
+  background:linear-gradient(90deg,#000080,#1084d0);
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:move;
+}
+
+.close {
+  width:20px;
+  height:19px;
+  border:2px outset white;
+  color:black;
+  font-weight:bold;
+  line-height:12px;
+}
+
+.window-content {
+  padding:15px;
+  min-height:140px;
+  line-height:1.6;
+}
+
+.window-content h2 { font-size:17px; }
+
+.window-content button {
+  background:var(--gray);
+  border:2px outset white;
+  padding:5px 12px;
+}
+
+.window-footer {
+  border-top:1px solid #888;
+  padding:5px 8px;
+  color:#333;
+}
+
+.boot {
+  position:fixed;
+  inset:0;
+  z-index:5000;
+  background:#000;
+  color:#ddd;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:20px;
+}
+
+.boot-logo {
+  font-size:55px;
+  font-weight:bold;
+  letter-spacing:-4px;
+  color:white;
+}
+
+.boot-logo span { color:#f0a52a; }
+
+.boot-text { color:#aaa; }
+
+.boot-progress {
+  width:220px;
+  height:13px;
+  border:2px solid #aaa;
+  padding:2px;
+}
+
+.boot-fill {
+  height:100%;
+  width:0;
+  background:#ddd;
+}
+
+.boot button {
+  padding:8px 25px;
+  background:#c0c0c0;
+  border:3px outset white;
+  font-weight:bold;
+}
+
+.boot.hidden { display:none; }
+
+.shutdown {
+  position:fixed;
+  inset:0;
+  z-index:6000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:black;
+  color:white;
+  font-size:20px;
+}
+
+.shutdown.show { display:flex; }
+
+@media(max-width:500px) {
+  .icon-grid { grid-template-columns:65px; }
+  .desktop-icon { width:65px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- BOOT SCREEN -->
+<div class="boot" id="boot">
+  <div class="boot-logo">YESTERDAY<span>'</span>S OS</div>
+  <div class="boot-text" id="bootText">A computer from another time.</div>
+  <div class="boot-progress"><div class="boot-fill" id="bootFill"></div></div>
+  <button id="powerButton" onclick="startOS()">POWER ON</button>
+  <small>VERSION 1.0 — 1998 EDITION</small>
+</div>
+
+<div class="desktop" id="desktop">
+
+  <div class="icon-grid">
+
+    <div class="desktop-icon" ondblclick="openApp('computer')">
+      <span class="emoji">🖥️</span>My Computer
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('notes')">
+      <span class="emoji">📝</span>Notepad 98
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('music')">
+      <span class="emoji">🎵</span>Music
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('games')">
+      <span class="emoji">🎮</span>Games
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('messenger')">
+      <span class="emoji">💬</span>Messenger
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('paint')">
+      <span class="emoji">🎨</span>PixelPaint
+    </div>
+
+    <div class="desktop-icon" ondblclick="openApp('recycle')">
+      <span class="emoji">🗑️</span>Recycle Bin
+    </div>
+
+  </div>
+</div>
+
+<!-- START MENU -->
+<div class="start-menu" id="startMenu">
+  <div class="menu-sidebar">YESTERDAY'S OS</div>
+  <div class="menu-items">
+    <div class="menu-item" onclick="openApp('computer')">🖥️ My Computer</div>
+    <div class="menu-item" onclick="openApp('notes')">📝 Notepad 98</div>
+    <div class="menu-item" onclick="openApp('music')">🎵 Yesterday Music</div>
+    <div class="menu-item" onclick="openApp('games')">🎮 Game Cabinet</div>
+    <div class="menu-item" onclick="openApp('messenger')">💬 Messenger</div>
+    <div class="menu-item" onclick="openApp('paint')">🎨 PixelPaint</div>
+    <div class="menu-separator"></div>
+    <div class="menu-item" onclick="shutdown()">⏻ Shut Down</div>
+  </div>
+</div>
+
+<!-- TASKBAR -->
+<div class="taskbar">
+  <button class="start-button" id="startButton" onclick="toggleStart()">
+    <span class="logo"><span></span><span></span><span></span><span></span></span>
+    Start
+  </button>
+  <div class="task-apps" id="taskApps"></div>
+  <div class="clock" id="clock">12:00 PM</div>
+</div>
+
+<div class="shutdown" id="shutdownScreen">
+  It's now safe to turn off your computer.
+</div>
+
+<script>
+let topZ = 20;
+let windowCount = 0;
+let audioContext;
+
+function sound(freq=500,duration=.07) {
+  try {
+    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+    if(audioContext.state === 'suspended') audioContext.resume();
+
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(.045,audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      .001,audioContext.currentTime+duration
+    );
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+    osc.start();
+    osc.stop(audioContext.currentTime+duration);
+  } catch(e) {}
+}
+
+function startOS() {
+  sound(400,.2);
+
+  document.getElementById('powerButton').disabled = true;
+  document.getElementById('bootText').textContent = 'Starting YesterdayOS...';
+
+  const fill = document.getElementById('bootFill');
+  let progress = 0;
+
+  const timer = setInterval(()=>{
+    progress += Math.random()*13+5;
+    fill.style.width = Math.min(progress,100)+'%';
+
+    if(progress>=100) {
+      clearInterval(timer);
+      sound(700,.18);
+      document.getElementById('boot').classList.add('hidden');
+    }
+  },180);
+}
+
+function toggleStart() {
+  sound(450);
+  document.getElementById('startMenu').classList.toggle('show');
+}
+
+const apps = {
+  computer: {
+    title:'My Computer',
+    icon:'🖥️',
+    content:'<h2>My Computer</h2><p>Welcome to Yesterday\\'s OS.</p><p>Local Disk (C:) — System files</p><p>Documents — Your personal files</p>'
+  },
+  notes: {
+    title:'Notepad 98',
+    icon:'📝',
+    content:'<h2>Notepad 98</h2><textarea style="width:100%;height:180px;resize:both" placeholder="Start writing..."></textarea><p>Your notes app will be developed in a later phase.</p>'
+  },
+  music: {
+    title:'Yesterday Music',
+    icon:'🎵',
+    content:'<h2>Yesterday Music</h2><p>Your personal music library.</p><p>MP3 importing and playback are coming in Phase 03.</p>'
+  },
+  games: {
+    title:'Game Cabinet',
+    icon:'🎮',
+    content:'<h2>Game Cabinet</h2><p>Games collection coming soon!</p>'
+  },
+  messenger: {
+    title:'Yesterday Messenger',
+    icon:'💬',
+    content:'<h2>Yesterday Messenger</h2><p>Your conversations with Mom and Friend will live here.</p><p>AI integration is planned.</p>'
+  },
+  paint: {
+    title:'PixelPaint',
+    icon:'🎨',
+    content:'<h2>PixelPaint</h2><p>Your creative workspace is coming soon.</p>'
+  },
+  recycle: {
+    title:'Recycle Bin',
+    icon:'🗑️',
+    content:'<h2>Recycle Bin</h2><p>The Recycle Bin is empty.</p>'
+  }
+};
+
+function openApp(name) {
+  const app = apps[name];
+  if(!app) return;
+
+  sound(600,.06);
+  document.getElementById('startMenu').classList.remove('show');
+
+  const id = 'window'+(++windowCount);
+  const win = document.createElement('div');
+
+  win.className = 'window';
+  win.id = id;
+  win.style.left = (100+windowCount*24)+'px';
+  win.style.top = (70+windowCount*20)+'px';
+  win.style.zIndex = ++topZ;
+
+  win.innerHTML = `
+    <div class="titlebar">
+      <span>${app.icon} ${app.title}</span>
+      <button class="close" onclick="closeApp('${id}')">×</button>
+    </div>
+    <div class="window-content">${app.content}</div>
+    <div class="window-footer">Yesterday's OS — Ready</div>
+  `;
+
+  document.getElementById('desktop').appendChild(win);
+
+  const task = document.createElement('button');
+  task.className = 'win-button';
+  task.id = 'task'+id;
+  task.textContent = app.title;
+  task.onclick = ()=> {
+    win.style.display = 'block';
+    win.style.zIndex = ++topZ;
+  };
+  document.getElementById('taskApps').appendChild(task);
+
+  makeDraggable(win);
+}
+
+function closeApp(id) {
+  sound(300);
+  document.getElementById(id)?.remove();
+  document.getElementById('task'+id)?.remove();
+}
+
+function makeDraggable(win) {
+  const bar = win.querySelector('.titlebar');
+  let active=false,offsetX=0,offsetY=0;
+
+  bar.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')) return;
+    active=true;
+    offsetX=e.clientX-win.offsetLeft;
+    offsetY=e.clientY-win.offsetTop;
+    win.style.zIndex=++topZ;
+    bar.setPointerCapture(e.pointerId);
+  });
+
+  bar.addEventListener('pointermove',e=>{
+    if(!active) return;
+    win.style.left=Math.max(0,e.clientX-offsetX)+'px';
+    win.style.top=Math.max(0,e.clientY-offsetY)+'px';
+  });
+
+  bar.addEventListener('pointerup',()=>active=false);
+  bar.addEventListener('pointercancel',()=>active=false);
+}
+
+function shutdown() {
+  document.getElementById('startMenu').classList.remove('show');
+  document.getElementById('shutdownScreen').classList.add('show');
+  sound(180,.5);
+}
+
+function updateClock() {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString([],{
+      hour:'2-digit',
+      minute:'2-digit'
+    });
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#startMenu') &&
+     !e.target.closest('#startButton')) {
+    document.getElementById('startMenu').classList.remove('show');
+  }
+});
+</script>
+</body>
+</html>
